@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>سود و هزینه</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="سود و هزینه">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#2563eb">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);--bg:#f4f5f7;--card:#fff;--tx:#14171a;--mut:#6b7280;--g:#16a34a;--r:#dc2626;--bd:#e5e7eb;--ac:#2563eb}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1013;--card:#1a1d22;--tx:#f1f3f5;--mut:#9aa3af;--g:#22c55e;--r:#f87171;--bd:#2a2e35;--ac:#60a5fa}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Vazirmatn",Tahoma,sans-serif;padding:0 14px 150px}
+h1{font-size:20px;margin:14px 0 4px}
+.sub{color:var(--mut);font-size:13px;margin-bottom:10px}
+.tabs{display:flex;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:3px;margin:8px 0}
+.tabs button{flex:1;border:0;background:none;color:var(--mut);padding:10px;border-radius:9px;font-size:15px;font-family:inherit;font-weight:600}
+.tabs button.on{background:var(--ac);color:#fff}
+.btns{display:flex;gap:12px;margin:12px 0}
+.btns button{flex:1;height:72px;border:0;border-radius:18px;font-size:40px;line-height:1;color:#fff;font-weight:300;font-family:inherit}
+.btns button.t{font-size:20px;font-weight:700}
+.plus{background:var(--g)}.minus{background:var(--r)}
+h2{font-size:15px;color:var(--mut);margin:20px 0 8px;font-weight:600}
+.day{font-size:13px;color:var(--mut);margin:12px 4px 6px}
+.item{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:13px 12px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.item .n{flex:1;font-size:15px;word-break:break-word}
+.amt{font-weight:700;font-size:16px;white-space:nowrap}
+.pos{color:var(--g)}.neg{color:var(--r)}
+.empty{color:var(--mut);text-align:center;padding:22px 0;font-size:14px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));z-index:5}
+.bar .row{display:flex;justify-content:space-between;align-items:baseline;margin:2px 0}
+.bar .big{font-size:24px;font-weight:800}
+.lbl{font-size:14px;color:var(--mut)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;z-index:10}
+.sheet.on{display:flex}
+.panel{background:var(--card);width:100%;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.panel h3{margin:0 0 12px;font-size:17px}
+input,textarea{width:100%;font-size:18px;padding:14px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);margin-bottom:10px;font-family:inherit}
+textarea{font-size:13px;height:90px;direction:ltr}
+.act{display:flex;gap:10px}
+.act button,.sm{border:0;border-radius:12px;font-weight:700;color:#fff;font-family:inherit}
+.act button{flex:1;height:50px;font-size:17px}
+.sm{padding:6px 11px;font-size:12px;background:var(--ac);margin:0 0 8px 6px}
+.cancel{background:var(--mut)}.del{background:var(--r)}
+.hist{display:flex;justify-content:space-between;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:8px}
+.back{background:none;border:0;color:var(--ac);font-size:16px;padding:6px 0;font-family:inherit}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:8px 0}
+</style>
+</head>
+<body>
+<div class="tabs"><button id="t1" class="on">سود و هزینه</button><button id="t2">اشخاص</button></div>
+
+<div id="v1">
+  <h1 id="title"></h1>
+  <div class="sub">آخر ماه خودکار ذخیره و پاک می‌شود</div>
+  <div class="btns">
+    <button class="plus" id="bp" aria-label="درآمد">+</button>
+    <button class="minus" id="bm" aria-label="هزینه">−</button>
+  </div>
+  <h2>ثبت‌های این ماه (برای ویرایش بزن روی ردیف)</h2>
+  <div id="list"></div>
+  <h2>سود ماه‌های قبل</h2>
+  <div id="hist"></div>
+  <h2>ذخیره و پشتیبان</h2>
+  <div class="sub" id="sync"></div>
+  <button class="sm" id="bk">کپی پشتیبان</button><button class="sm" id="rs">بازیابی از پشتیبان</button><button class="sm" id="pf">خروجی PDF</button><button class="sm" id="bf">ذخیره فایل پشتیبان</button><button class="sm" id="rf">بازیابی از فایل</button><input type="file" id="fi" accept=".json,application/json,text/plain" style="display:none">
+</div>
+
+<div id="v2" style="display:none">
+  <div id="plist">
+    <div class="btns"><button class="plus t" id="ap">+ شخص جدید</button></div>
+    <div id="pl"></div>
+  </div>
+  <div id="pd" style="display:none">
+    <button class="back" id="pb">‹ برگشت</button>
+    <h1 id="pn"></h1>
+    <div class="card"><div class="lbl" id="pbl"></div><div class="amt" id="pbv" style="font-size:22px;margin-top:4px"></div></div>
+    <div class="btns">
+      <button class="minus t" id="pp">پرداخت</button>
+      <button class="plus t" id="pr">دریافت</button>
+    </div>
+    <div id="ptl"></div>
+    <button class="sm" id="pren" style="margin-top:14px">ویرایش نام</button><button class="sm del" id="pdel" style="margin-top:14px">حذف شخص</button>
+  </div>
+</div>
+
+<div class="bar" id="bar">
+  <div class="row"><span class="lbl">امروز</span><span class="amt" id="today"></span></div>
+  <div class="row"><span class="lbl" id="tl"></span><span class="big" id="total"></span></div>
+</div>
+
+<div class="sheet" id="sheet"><div class="panel">
+  <h3 id="ph"></h3>
+  <input id="a" type="text" inputmode="numeric" placeholder="مبلغ" autocomplete="off">
+  <input id="d" type="text" placeholder="توضیح" autocomplete="off">
+  <div class="act"><button id="ok">ثبت</button><button class="del" id="dl" style="display:none">حذف</button><button class="cancel" id="cn">انصراف</button></div>
+</div></div>
+
+<div class="sheet" id="sheet2"><div class="panel">
+  <h3 id="ph2"></h3>
+  <input id="nm" type="text" placeholder="اسم شخص" autocomplete="off">
+  <div class="act"><button id="ok2" class="plus">ثبت</button><button class="cancel" id="cn2">انصراف</button></div>
+</div></div>
+
+<div class="sheet" id="sheet3"><div class="panel">
+  <h3 id="ph3"></h3>
+  <textarea id="ta"></textarea>
+  <div class="act"><button id="ok3" class="plus">تأیید</button><button class="cancel" id="cn3">بستن</button></div>
+</div></div>
+
+<script>
+var KEY="profit_tracker_v1";
+var MN=["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+var S={mk:"",entries:[],hist:[],people:[],ptx:[],ts:0};
+var ref=null,synced=false,tmr=null,curP=null,cfg=null,tab=1;
+function $(i){return document.getElementById(i)}
+function pd(date){var o={};new Intl.DateTimeFormat("fa-IR-u-ca-persian-nu-latn",{year:"numeric",month:"numeric",day:"numeric"}).formatToParts(date).forEach(function(p){if(p.type!="literal")o[p.type]=parseInt(p.value,10)});return o}
+function mkOf(d){var p=pd(d);return p.year+"-"+p.month}
+function lbl(mk){var s=mk.split("-");return MN[parseInt(s[1],10)-1]+" "+s[0]}
+function dayLbl(d){var p=pd(d);return p.day+" "+MN[p.month-1]}
+function fmt(n){return Math.abs(n).toLocaleString("fa-IR")}
+function sgn(n){return (n<0?"−":"")+fmt(n)}
+function toLatin(s){return s.replace(/[۰-۹]/g,function(c){return c.charCodeAt(0)-1776}).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/[^0-9]/g,"")}
+function comma(s){var v=toLatin(s);return v.replace(/\B(?=(\d{3})+(?!\d))/g,",")}
+function norm(){S.entries=S.entries||[];S.hist=S.hist||[];S.people=S.people||[];S.ptx=S.ptx||[];S.ts=S.ts||0;S.mk=S.mk||""}
+function load(){try{var r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}norm()}
+function localSave(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){
+  S.ts=Date.now();localSave();
+  if(ref&&synced){clearTimeout(tmr);tmr=setTimeout(function(){ref.set({json:JSON.stringify(S)}).catch(function(){})},600)}
+}
+function net(l){return l.reduce(function(t,e){return t+(e.type=="+"?e.amount:-e.amount)},0)}
+function rollover(){
+  var cur=mkOf(new Date());
+  if(!S.mk){S.mk=cur;save();return}
+  if(S.mk!==cur){S.hist.unshift({mk:S.mk,total:net(S.entries)});S.entries=[];S.mk=cur;save()}
+}
+function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function row(sign,amount,note,onTap,cls){
+  var d=mk("div","item");
+  d.appendChild(mk("span","amt "+cls,sign+fmt(amount)));
+  d.appendChild(mk("span","n",note||"—"));
+  d.onclick=onTap;return d;
+}
+function render(){
+  rollover();
+  $("title").textContent="سود "+lbl(S.mk);
+  var t=net(S.entries),mn=MN[parseInt(S.mk.split("-")[1],10)-1];
+  var todayK=dayLbl(new Date());
+  if(tab==1){
+    $("tl").textContent="جمع کل سود "+mn;
+    var tot=$("total");tot.textContent=sgn(t)+" تومان";tot.className="big "+(t<0?"neg":"pos");
+    var td=net(S.entries.filter(function(e){return e.day===todayK}));
+    var te=$("today");te.textContent=sgn(td)+" تومان";te.className="amt "+(td<0?"neg":"pos");
+  }
+  var L=$("list");L.innerHTML="";
+  if(!S.entries.length)L.appendChild(mk("div","empty","هنوز چیزی ثبت نشده"));
+  var last="";
+  S.entries.slice().reverse().forEach(function(e){
+    if(e.day!==last){last=e.day;L.appendChild(mk("div","day",e.day))}
+    L.appendChild(row(e.type=="+"?"+":"−",e.amount,e.note,function(){editEntry(e)},e.type=="+"?"pos":"neg"));
+  });
+  var H=$("hist");H.innerHTML="";
+  if(!S.hist.length)H.appendChild(mk("div","empty","بعد از پایان اولین ماه اینجا می‌آید"));
+  S.hist.forEach(function(h){
+    var d=mk("div","hist");d.appendChild(mk("span",null,"سود ماه "+lbl(h.mk)));
+    d.appendChild(mk("span","amt "+(h.total<0?"neg":"pos"),sgn(h.total)+" تومان"));H.appendChild(d);
+  });
+  $("sync").textContent=synced?"ذخیره روی حساب کلود فعال است ✓ (روی گوشی‌های دیگه هم با همین حساب باز میشه)":"ذخیره فقط روی همین دستگاه انجام میشه (آفلاین). مرتب پشتیبان بگیر.";
+  renderPeople();
+}
+function pbal(id){return S.ptx.filter(function(x){return x.pid===id}).reduce(function(t,x){return t+(x.type=="pay"?x.amount:-x.amount)},0)}
+function balTxt(b){return b>0?"طلب من":b<0?"بدهی من":"تسویه"}
+function renderPeople(){
+  var P=S.people.filter(function(p){return p.id===curP})[0];
+  if(curP&&!P)curP=null;
+  $("plist").style.display=curP?"none":"";$("pd").style.display=curP?"":"none";
+  if(tab==2){
+    var b=curP?pbal(curP):S.people.reduce(function(t,p){return t+pbal(p.id)},0);
+    $("tl").textContent=curP?"مانده با "+P.name:"مجموع (طلب − بدهی)";
+    var tot=$("total");tot.textContent=sgn(b)+" تومان";tot.className="big "+(b<0?"neg":"pos");
+    $("today").textContent=balTxt(b);$("today").className="amt lbl";
+  }
+  var PL=$("pl");PL.innerHTML="";
+  if(!S.people.length)PL.appendChild(mk("div","empty","هنوز کسی اضافه نشده"));
+  S.people.forEach(function(p){
+    var b=pbal(p.id),d=mk("div","item");
+    d.appendChild(mk("span","n",p.name));
+    d.appendChild(mk("span","amt "+(b<0?"neg":"pos"),b?balTxt(b)+" "+fmt(b):"تسویه"));
+    d.onclick=function(){curP=p.id;render()};PL.appendChild(d);
+  });
+  if(!P)return;
+  $("pn").textContent=P.name;
+  var b=pbal(P.id);$("pbl").textContent=balTxt(b);
+  $("pbv").textContent=fmt(b)+" تومان";$("pbv").className="amt "+(b<0?"neg":"pos");
+  var T=$("ptl");T.innerHTML="";
+  var xs=S.ptx.filter(function(x){return x.pid===P.id}).reverse(),last="";
+  if(!xs.length)T.appendChild(mk("div","empty","هنوز تراکنشی نیست"));
+  xs.forEach(function(x){
+    if(x.day!==last){last=x.day;T.appendChild(mk("div","day",x.day))}
+    var r=row(x.type=="pay"?"پرداخت ":"دریافت ",x.amount,x.note,function(){editPtx(x)},x.type=="pay"?"neg":"pos");
+    T.appendChild(r);
+  });
+}
+/* sheet */
+function openSheet(c){
+  cfg=c;$("ph").textContent=c.title;$("a").value=c.amount?comma(String(c.amount)):"";$("d").value=c.note||"";
+  $("ok").style.background=c.color;$("dl").style.display=c.onDelete?"":"none";$("dl").textContent="حذف";
+  $("a").style.borderColor="";$("sheet").classList.add("on");setTimeout(function(){$("a").focus()},50);
+}
+function closeSheet(){$("sheet").classList.remove("on");cfg=null}
+$("a").oninput=function(){this.value=comma(this.value)};
+$("cn").onclick=closeSheet;
+$("sheet").onclick=function(e){if(e.target===this)closeSheet()};
+$("ok").onclick=function(){
+  var v=parseInt(toLatin($("a").value),10);
+  if(!v){$("a").style.borderColor="var(--r)";return}
+  var c=cfg;closeSheet();c.onSave(v,$("d").value.trim());save();render();
+};
+$("dl").onclick=function(){
+  if($("dl").dataset.s){var c=cfg;$("dl").dataset.s="";closeSheet();c.onDelete();save();render()}
+  else{$("dl").dataset.s=1;$("dl").textContent="مطمئنی؟";setTimeout(function(){$("dl").dataset.s="";$("dl").textContent="حذف"},2500)}
+};
+function addEntry(k){
+  openSheet({title:k=="+"?"درآمد / سود جدید":"هزینه جدید",color:k=="+"?"var(--g)":"var(--r)",
+    onSave:function(v,n){rollover();S.entries.push({id:Date.now(),type:k,amount:v,note:n,day:dayLbl(new Date())})}});
+}
+function editEntry(e){
+  openSheet({title:e.type=="+"?"ویرایش درآمد":"ویرایش هزینه",color:e.type=="+"?"var(--g)":"var(--r)",amount:e.amount,note:e.note,
+    onSave:function(v,n){e.amount=v;e.note=n},
+    onDelete:function(){S.entries=S.entries.filter(function(z){return z.id!==e.id})}});
+}
+function addPtx(type){
+  var pid=curP;
+  openSheet({title:type=="pay"?"پرداخت":"دریافت",color:type=="pay"?"var(--r)":"var(--g)",
+    onSave:function(v,n){S.ptx.push({id:Date.now(),pid:pid,type:type,amount:v,note:n,day:dayLbl(new Date())})}});
+}
+function editPtx(x){
+  openSheet({title:x.type=="pay"?"ویرایش پرداخت":"ویرایش دریافت",color:x.type=="pay"?"var(--r)":"var(--g)",amount:x.amount,note:x.note,
+    onSave:function(v,n){x.amount=v;x.note=n},
+    onDelete:function(){S.ptx=S.ptx.filter(function(z){return z.id!==x.id})}});
+}
+$("bp").onclick=function(){addEntry("+")};
+$("bm").onclick=function(){addEntry("-")};
+$("pp").onclick=function(){addPtx("pay")};
+$("pr").onclick=function(){addPtx("recv")};
+/* people */
+var editP=null;
+$("ap").onclick=function(){editP=null;$("ph2").textContent="شخص جدید";$("nm").value="";$("sheet2").classList.add("on");setTimeout(function(){$("nm").focus()},50)};
+$("pren").onclick=function(){var P=S.people.filter(function(p){return p.id===curP})[0];if(!P)return;editP=P;$("ph2").textContent="ویرایش نام";$("nm").value=P.name;$("sheet2").classList.add("on");setTimeout(function(){$("nm").focus()},50)};
+$("cn2").onclick=function(){$("sheet2").classList.remove("on")};
+$("ok2").onclick=function(){
+  var n=$("nm").value.trim();if(!n){$("nm").style.borderColor="var(--r)";return}
+  $("nm").style.borderColor="";if(editP){editP.name=n;editP=null}else{S.people.push({id:Date.now(),name:n})}$("sheet2").classList.remove("on");save();render();
+};
+$("pb").onclick=function(){curP=null;render()};
+$("pdel").onclick=function(){
+  var b=$("pdel");
+  if(b.dataset.s){S.people=S.people.filter(function(p){return p.id!==curP});S.ptx=S.ptx.filter(function(x){return x.pid!==curP});curP=null;b.dataset.s="";b.textContent="حذف شخص";save();render()}
+  else{b.dataset.s=1;b.textContent="مطمئنی؟ همه تراکنش‌هاش هم پاک میشه";setTimeout(function(){b.dataset.s="";b.textContent="حذف شخص"},3000)}
+};
+/* tabs */
+function setTab(n){tab=n;$("t1").className=n==1?"on":"";$("t2").className=n==2?"on":"";$("v1").style.display=n==1?"":"none";$("v2").style.display=n==2?"":"none";render()}
+$("t1").onclick=function(){setTab(1)};$("t2").onclick=function(){setTab(2)};
+/* backup */
+var bmode="";
+$("bk").onclick=function(){bmode="b";$("ph3").textContent="پشتیبان (کپی کن و جایی نگه دار، مثلاً Notes)";$("ta").value=JSON.stringify(S);$("ok3").style.display="none";$("sheet3").classList.add("on");
+  try{navigator.clipboard.writeText($("ta").value)}catch(e){};$("ta").select()};
+$("rs").onclick=function(){bmode="r";$("ph3").textContent="متن پشتیبان رو اینجا بچسبون";$("ta").value="";$("ok3").style.display="";$("sheet3").classList.add("on")};
+$("cn3").onclick=function(){$("sheet3").classList.remove("on")};
+$("ok3").onclick=function(){
+  try{var r=JSON.parse($("ta").value);if(!r||typeof r!="object"||!r.mk)throw 1;S=r;norm();save();$("sheet3").classList.remove("on");render()}
+  catch(e){$("ta").style.borderColor="var(--r)"}
+};
+/* pdf export */
+function pdfRows(){
+  var R=[],t=net(S.entries);
+  R.push({r:"گزارش سود "+lbl(S.mk),b:1,s:36,gap:20});
+  R.push({r:"تاریخ گزارش: "+dayLbl(new Date()),c:"#6b7280",s:24,gap:30});
+  R.push({r:"ثبت‌های این ماه",b:1,s:28,c:"#2563eb",gap:6,line:1});
+  if(!S.entries.length)R.push({r:"ثبتی وجود ندارد",c:"#6b7280"});
+  S.entries.forEach(function(e){R.push({r:e.day+" — "+(e.note||"—"),l:(e.type=="+"?"+":"−")+fmt(e.amount)+" تومان",c:e.type=="+"?"#16a34a":"#dc2626"})});
+  R.push({r:"جمع کل سود "+MN[parseInt(S.mk.split("-")[1],10)-1],l:sgn(t)+" تومان",b:1,s:30,c:t<0?"#dc2626":"#16a34a",line:1,gap:30});
+  if(S.hist.length){R.push({r:"سود ماه‌های قبل",b:1,s:28,c:"#2563eb",line:1});
+    S.hist.forEach(function(h){R.push({r:"سود ماه "+lbl(h.mk),l:sgn(h.total)+" تومان",c:h.total<0?"#dc2626":"#16a34a"})});R.push({r:"",gap:20})}
+  if(S.people.length){R.push({r:"اشخاص",b:1,s:28,c:"#2563eb",line:1});
+    S.people.forEach(function(p){var b=pbal(p.id);R.push({r:p.name,l:(b?balTxt(b)+" "+fmt(b):"تسویه")+" تومان",c:b<0?"#dc2626":"#16a34a"})})}
+  return R;
+}
+function pdfPages(){
+  var W=1240,H=1754,M=90,LH=56,F='-apple-system,Tahoma,sans-serif',pages=[],y=M,cv,x;
+  function np(){cv=document.createElement("canvas");cv.width=W;cv.height=H;x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);x.textBaseline="middle";y=M;pages.push(cv)}
+  np();
+  pdfRows().forEach(function(r){
+    if(y+LH+(r.gap||0)>H-M)np();
+    var s=r.s||26;x.font=(r.b?"bold ":"")+s+"px "+F;x.fillStyle=r.c||"#14171a";x.direction="rtl";
+    var tx=r.r||"",mw=r.l?(W-2*M)*0.62:W-2*M;
+    while(tx.length>2&&x.measureText(tx).width>mw)tx=tx.slice(0,-2)+"…";
+    x.textAlign="right";x.fillText(tx,W-M,y);
+    if(r.l){x.textAlign="left";x.direction="ltr";x.fillText(r.l,M,y)}
+    if(r.line){x.fillStyle="#e5e7eb";x.fillRect(M,y+LH/2-4,W-2*M,2)}
+    y+=LH+(r.gap||0);
+  });
+  return {pages:pages,W:W,H:H};
+}
+function makePDF(){
+  var P=pdfPages(),enc=new TextEncoder(),parts=[],offs=[],pos=0,n=P.pages.length;
+  function add(d){if(typeof d=="string")d=enc.encode(d);parts.push(d);pos+=d.length}
+  function obj(id,fn){offs[id]=pos;add(id+" 0 obj\n");fn();add("\nendobj\n")}
+  add("%PDF-1.4\n");
+  var kids=[];for(var i=0;i<n;i++)kids.push((5+3*i)+" 0 R");
+  obj(1,function(){add("<< /Type /Catalog /Pages 2 0 R >>")});
+  obj(2,function(){add("<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+n+" >>")});
+  P.pages.forEach(function(cv,i){
+    var b64=cv.toDataURL("image/jpeg",0.92).split(",")[1],bin=atob(b64),jb=new Uint8Array(bin.length);
+    for(var k=0;k<bin.length;k++)jb[k]=bin.charCodeAt(k);
+    var im=3+3*i,ct=4+3*i,pg=5+3*i,cs="q 595 0 0 842 0 0 cm /Im0 Do Q";
+    obj(im,function(){add("<< /Type /XObject /Subtype /Image /Width "+P.W+" /Height "+P.H+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jb.length+" >>\nstream\n");add(jb);add("\nendstream")});
+    obj(ct,function(){add("<< /Length "+cs.length+" >>\nstream\n"+cs+"\nendstream")});
+    obj(pg,function(){add("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 "+im+" 0 R >> >> /Contents "+ct+" 0 R >>")});
+  });
+  var total=3*n+3,xr=pos;add("xref\n0 "+total+"\n0000000000 65535 f \n");
+  for(var j=1;j<total;j++)add(("0000000000"+offs[j]).slice(-10)+" 00000 n \n");
+  add("trailer\n<< /Size "+total+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF");
+  return new Blob(parts,{type:"application/pdf"});
+}
+$("pf").onclick=async function(){
+  var b=this,old=b.textContent;b.textContent="در حال ساخت…";
+  try{
+    await saveBlob(makePDF(),"gozaresh-"+S.mk+".pdf");
+  }catch(e){}
+  b.textContent=old;
+};
+/* file backup */
+async function saveBlob(blob,name){
+  var d=null;
+  try{if(window.claude&&claude.use)d=await claude.use("downloads")}catch(e){}
+  if(d){await d.save({filename:name,data:blob});return}
+  try{
+    var f=new File([blob],name,{type:blob.type});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}
+  }catch(e){if(e&&e.name=="AbortError")return}
+  var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);
+}
+$("bf").onclick=async function(){
+  var b=this,old=b.textContent;
+  try{await saveBlob(new Blob([JSON.stringify(S)],{type:"application/json"}),"profit-backup-"+S.mk+".json");b.textContent="ذخیره شد ✓"}catch(e){b.textContent="خطا"}
+  setTimeout(function(){b.textContent=old},2000);
+};
+$("rf").onclick=function(){$("fi").value="";$("fi").click()};
+$("fi").onchange=function(){
+  var f=this.files&&this.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{var o=JSON.parse(r.result);if(!o||typeof o!="object"||!o.mk)throw 1;S=o;norm();save();render();$("rf").textContent="بازیابی شد ✓"}
+    catch(e){$("rf").textContent="فایل معتبر نیست"}
+    setTimeout(function(){$("rf").textContent="بازیابی از فایل"},2500);
+  };
+  r.readAsText(f);
+};
+/* sync */
+async function initSync(){
+  try{
+    if(!window.claude||!claude.use)return;
+    var db=await claude.use("db"),u=await claude.use("user");
+    if(!db||!u)return;
+    var id=await u.id();if(!id)return;
+    ref=db.collection("data/users/"+id).doc("state");
+    var snap=await ref.get();
+    if(snap.metadata&&snap.metadata.fromCache&&!snap.exists)return;
+    if(snap.exists){
+      var r=JSON.parse(snap.data().json);
+      if((r.ts||0)>(S.ts||0)){S=r;norm();localSave()}
+      else if((S.ts||0)>(r.ts||0)){await ref.set({json:JSON.stringify(S)})}
+    }else if(S.ts){await ref.set({json:JSON.stringify(S)})}
+    synced=true;render();
+  }catch(e){}
+}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)render()});
+load();render();
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script>
+</body>
+</html>
