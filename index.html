@@ -19,11 +19,11 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Vazirmatn",Tahoma,sans-serif;padding:0 14px 150px}
 h1{font-size:20px;margin:14px 0 4px}
 .sub{color:var(--mut);font-size:13px;margin-bottom:10px}
-.tabs{display:flex;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:2px;margin:8px 0}
+.tabs{display:flex;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:2px;margin:34px 0 8px}
 .tabs button{flex:1;border:0;background:none;color:var(--mut);padding:6px;border-radius:9px;font-size:13px;font-family:inherit;font-weight:600}
 .tabs button.on{background:var(--ac);color:#fff}
 .btns{display:flex;gap:12px;margin:12px 0}
-.btns button{flex:1;height:72px;border:0;border-radius:18px;font-size:40px;line-height:1;color:#fff;font-weight:300;font-family:inherit}
+.btns button{flex:1;height:52px;border:0;border-radius:14px;font-size:32px;line-height:1;color:#fff;font-weight:300;font-family:inherit}
 .btns button.t{font-size:20px;font-weight:700}
 .plus{background:var(--g)}.minus{background:var(--r)}
 h2{font-size:15px;color:var(--mut);margin:20px 0 8px;font-weight:600}
@@ -68,9 +68,8 @@ textarea{font-size:13px;height:90px;direction:ltr}
   <div id="list"></div>
   <h2>سود ماه‌های قبل</h2>
   <div id="hist"></div>
-  <h2>ذخیره و پشتیبان</h2>
-  <div class="sub" id="sync"></div>
-  <button class="sm" id="bk">کپی پشتیبان</button><button class="sm" id="rs">بازیابی از پشتیبان</button><button class="sm" id="pf">خروجی PDF</button><button class="sm" id="bf">ذخیره فایل پشتیبان</button><button class="sm" id="rf">بازیابی از فایل</button><input type="file" id="fi" accept=".json,application/json,text/plain" style="display:none">
+  <h2>گزارش</h2>
+  <button class="sm" id="pf">خروجی PDF</button>
 </div>
 
 <div id="v2" style="display:none">
@@ -100,6 +99,9 @@ textarea{font-size:13px;height:90px;direction:ltr}
   <input id="tg3" type="text" maxlength="12" placeholder="دکمه ۴" autocomplete="off">
   <input id="tg4" type="text" maxlength="12" placeholder="دکمه ۵" autocomplete="off">
   <button class="sm" id="tgr">برگرداندن به پیش‌فرض</button>
+  <h2>ذخیره و پشتیبان</h2>
+  <div class="sub" id="sync"></div>
+  <button class="sm" id="bk">کپی پشتیبان</button><button class="sm" id="rs">بازیابی از پشتیبان</button><button class="sm" id="bf">ذخیره فایل پشتیبان</button><button class="sm" id="rf">بازیابی از فایل</button><input type="file" id="fi" accept=".json,application/json,text/plain" style="display:none">
 </div>
 
 <div class="bar" id="bar">
