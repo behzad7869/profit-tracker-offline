@@ -55,7 +55,7 @@ textarea{font-size:13px;height:90px;direction:ltr}
 </style>
 </head>
 <body>
-<div class="tabs"><button id="t1" class="on">سود و هزینه</button><button id="t2">اشخاص</button></div>
+<div class="tabs"><button id="t1" class="on">سود و هزینه</button><button id="t2">اشخاص</button><button id="t3">تنظیمات</button></div>
 
 <div id="v1">
   <h1 id="title"></h1>
@@ -91,6 +91,17 @@ textarea{font-size:13px;height:90px;direction:ltr}
   </div>
 </div>
 
+<div id="v3" style="display:none">
+  <h1>تنظیمات</h1>
+  <div class="sub">اسم پنج دکمه‌ی سریعی که موقع ثبت بالای کادر توضیح میاد. خودکار ذخیره میشه. کادر خالی یعنی اون دکمه نشون داده نشه.</div>
+  <input id="tg0" type="text" maxlength="12" placeholder="دکمه ۱" autocomplete="off">
+  <input id="tg1" type="text" maxlength="12" placeholder="دکمه ۲" autocomplete="off">
+  <input id="tg2" type="text" maxlength="12" placeholder="دکمه ۳" autocomplete="off">
+  <input id="tg3" type="text" maxlength="12" placeholder="دکمه ۴" autocomplete="off">
+  <input id="tg4" type="text" maxlength="12" placeholder="دکمه ۵" autocomplete="off">
+  <button class="sm" id="tgr">برگرداندن به پیش‌فرض</button>
+</div>
+
 <div class="bar" id="bar">
   <div class="row"><span class="lbl">امروز</span><span class="amt" id="today"></span></div>
   <div class="row"><span class="lbl" id="tl"></span><span class="big" id="total"></span></div>
@@ -99,7 +110,7 @@ textarea{font-size:13px;height:90px;direction:ltr}
 <div class="sheet" id="sheet"><div class="panel">
   <h3 id="ph"></h3>
   <input id="a" type="text" inputmode="numeric" placeholder="مبلغ" autocomplete="off">
-  <div class="tags"><button type="button">win</button><button type="button">net</button><button type="button">app</button><button type="button">lap</button><button type="button">etc</button></div>
+  <div class="tags" id="tags"></div>
   <input id="d" type="text" placeholder="توضیح" autocomplete="off" enterkeyhint="done">
   <div class="act"><button id="ok">ثبت</button><button class="del" id="dl" style="display:none">حذف</button><button class="cancel" id="cn">انصراف</button></div>
 </div></div>
@@ -130,7 +141,7 @@ function fmt(n){return Math.abs(n).toLocaleString("fa-IR")}
 function sgn(n){return (n<0?"−":"")+fmt(n)}
 function toLatin(s){return s.replace(/[۰-۹]/g,function(c){return c.charCodeAt(0)-1776}).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/[^0-9]/g,"")}
 function comma(s){var v=toLatin(s);return v.replace(/\B(?=(\d{3})+(?!\d))/g,",")}
-function norm(){S.entries=S.entries||[];S.hist=S.hist||[];S.people=S.people||[];S.ptx=S.ptx||[];S.ts=S.ts||0;S.mk=S.mk||""}
+function norm(){S.entries=S.entries||[];S.hist=S.hist||[];S.people=S.people||[];S.ptx=S.ptx||[];S.ts=S.ts||0;S.mk=S.mk||"";if(!Array.isArray(S.tags)||S.tags.length!=5)S.tags=["win","net","app","lap","etc"]}
 function load(){try{var r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}norm()}
 function localSave(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function save(){
@@ -212,7 +223,7 @@ function renderPeople(){
 }
 /* sheet */
 function openSheet(c){
-  cfg=c;$("ph").textContent=c.title;$("a").value=c.amount?comma(String(c.amount)):"";$("d").value=c.note||"";
+  cfg=c;renderTags();$("ph").textContent=c.title;$("a").value=c.amount?comma(String(c.amount)):"";$("d").value=c.note||"";
   $("ok").style.background=c.color;$("dl").style.display=c.onDelete?"":"none";$("dl").textContent="حذف";
   $("a").style.borderColor="";$("sheet").classList.add("on");setTimeout(function(){$("a").focus()},50);
 }
@@ -252,7 +263,18 @@ $("bp").onclick=function(){addEntry("+")};
 $("bm").onclick=function(){addEntry("-")};
 $("pp").onclick=function(){addPtx("pay")};
 $("pr").onclick=function(){addPtx("recv")};
-document.querySelectorAll(".tags button").forEach(function(b){b.onclick=function(){$("d").value=b.textContent;$("d").focus()}});
+function renderTags(){
+  var T=$("tags");T.innerHTML="";
+  S.tags.forEach(function(t){
+    if(!t)return;
+    var b=document.createElement("button");b.type="button";b.textContent=t;
+    b.onclick=function(){$("d").value=t;$("d").focus()};T.appendChild(b);
+  });
+  T.style.display=T.children.length?"":"none";
+}
+function fillSettings(){for(var i=0;i<5;i++)$("tg"+i).value=S.tags[i]||""}
+[0,1,2,3,4].forEach(function(i){$("tg"+i).oninput=function(){S.tags[i]=this.value.trim();save()}});
+$("tgr").onclick=function(){S.tags=["win","net","app","lap","etc"];save();fillSettings()};
 function onEnter(id,btn){$(id).onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();$(btn).click()}}}
 onEnter("a","ok");onEnter("d","ok");onEnter("nm","ok2");
 /* people */
@@ -271,8 +293,8 @@ $("pdel").onclick=function(){
   else{b.dataset.s=1;b.textContent="مطمئنی؟ همه تراکنش‌هاش هم پاک میشه";setTimeout(function(){b.dataset.s="";b.textContent="حذف شخص"},3000)}
 };
 /* tabs */
-function setTab(n){tab=n;$("t1").className=n==1?"on":"";$("t2").className=n==2?"on":"";$("v1").style.display=n==1?"":"none";$("v2").style.display=n==2?"":"none";render()}
-$("t1").onclick=function(){setTab(1)};$("t2").onclick=function(){setTab(2)};
+function setTab(n){tab=n;for(var i=1;i<=3;i++){$("t"+i).className=n==i?"on":"";$("v"+i).style.display=n==i?"":"none"}$("bar").style.display=n==3?"none":"";if(n==3)fillSettings();render()}
+$("t1").onclick=function(){setTab(1)};$("t2").onclick=function(){setTab(2)};$("t3").onclick=function(){setTab(3)};
 /* backup */
 var bmode="";
 $("bk").onclick=function(){bmode="b";$("ph3").textContent="پشتیبان (کپی کن و جایی نگه دار، مثلاً Notes)";$("ta").value=JSON.stringify(S);$("ok3").style.display="none";$("sheet3").classList.add("on");
