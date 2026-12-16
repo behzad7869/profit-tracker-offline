@@ -19,8 +19,8 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Vazirmatn",Tahoma,sans-serif;padding:0 14px 150px}
 h1{font-size:20px;margin:14px 0 4px}
 .sub{color:var(--mut);font-size:13px;margin-bottom:10px}
-.tabs{display:flex;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:3px;margin:8px 0}
-.tabs button{flex:1;border:0;background:none;color:var(--mut);padding:10px;border-radius:9px;font-size:15px;font-family:inherit;font-weight:600}
+.tabs{display:flex;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:2px;margin:8px 0}
+.tabs button{flex:1;border:0;background:none;color:var(--mut);padding:6px;border-radius:9px;font-size:13px;font-family:inherit;font-weight:600}
 .tabs button.on{background:var(--ac);color:#fff}
 .btns{display:flex;gap:12px;margin:12px 0}
 .btns button{flex:1;height:72px;border:0;border-radius:18px;font-size:40px;line-height:1;color:#fff;font-weight:300;font-family:inherit}
@@ -51,6 +51,7 @@ textarea{font-size:13px;height:90px;direction:ltr}
 .hist{display:flex;justify-content:space-between;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:8px}
 .back{background:none;border:0;color:var(--ac);font-size:16px;padding:6px 0;font-family:inherit}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:8px 0}
+.tags{display:flex;gap:6px;margin-bottom:10px}.tags button{flex:1;padding:8px 0;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;font-size:13px;font-family:inherit}
 </style>
 </head>
 <body>
@@ -98,13 +99,14 @@ textarea{font-size:13px;height:90px;direction:ltr}
 <div class="sheet" id="sheet"><div class="panel">
   <h3 id="ph"></h3>
   <input id="a" type="text" inputmode="numeric" placeholder="مبلغ" autocomplete="off">
-  <input id="d" type="text" placeholder="توضیح" autocomplete="off">
+  <div class="tags"><button type="button">win</button><button type="button">net</button><button type="button">app</button><button type="button">lap</button><button type="button">etc</button></div>
+  <input id="d" type="text" placeholder="توضیح" autocomplete="off" enterkeyhint="done">
   <div class="act"><button id="ok">ثبت</button><button class="del" id="dl" style="display:none">حذف</button><button class="cancel" id="cn">انصراف</button></div>
 </div></div>
 
 <div class="sheet" id="sheet2"><div class="panel">
   <h3 id="ph2"></h3>
-  <input id="nm" type="text" placeholder="اسم شخص" autocomplete="off">
+  <input id="nm" type="text" placeholder="اسم شخص" autocomplete="off" enterkeyhint="done">
   <div class="act"><button id="ok2" class="plus">ثبت</button><button class="cancel" id="cn2">انصراف</button></div>
 </div></div>
 
@@ -250,6 +252,9 @@ $("bp").onclick=function(){addEntry("+")};
 $("bm").onclick=function(){addEntry("-")};
 $("pp").onclick=function(){addPtx("pay")};
 $("pr").onclick=function(){addPtx("recv")};
+document.querySelectorAll(".tags button").forEach(function(b){b.onclick=function(){$("d").value=b.textContent;$("d").focus()}});
+function onEnter(id,btn){$(id).onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();$(btn).click()}}}
+onEnter("a","ok");onEnter("d","ok");onEnter("nm","ok2");
 /* people */
 var editP=null;
 $("ap").onclick=function(){editP=null;$("ph2").textContent="شخص جدید";$("nm").value="";$("sheet2").classList.add("on");setTimeout(function(){$("nm").focus()},50)};
