@@ -51,6 +51,7 @@ textarea{font-size:13px;height:90px;direction:ltr}
 .hist{display:flex;justify-content:space-between;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:8px}
 .back{background:none;border:0;color:var(--ac);font-size:16px;padding:6px 0;font-family:inherit}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:8px 0}
+.tm{font-size:12px;color:var(--mut);white-space:nowrap}
 .tags{display:flex;gap:6px;margin-bottom:10px}.tags button{flex:1;padding:8px 0;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;font-size:13px;font-family:inherit}
 </style>
 </head>
@@ -92,12 +93,19 @@ textarea{font-size:13px;height:90px;direction:ltr}
 
 <div id="v3" style="display:none">
   <h1>تنظیمات</h1>
-  <div class="sub">اسم پنج دکمه‌ی سریعی که موقع ثبت بالای کادر توضیح میاد. خودکار ذخیره میشه. کادر خالی یعنی اون دکمه نشون داده نشه.</div>
+  <div class="sub">دکمه‌های سریعی که موقع ثبت بالای کادر توضیح میاد. برای سود و هزینه جدا تعریف میشن. خودکار ذخیره میشه و کادر خالی یعنی اون دکمه نشون داده نشه.</div>
+  <h2>دکمه‌های سود (+)</h2>
   <input id="tg0" type="text" maxlength="12" placeholder="دکمه ۱" autocomplete="off">
   <input id="tg1" type="text" maxlength="12" placeholder="دکمه ۲" autocomplete="off">
   <input id="tg2" type="text" maxlength="12" placeholder="دکمه ۳" autocomplete="off">
   <input id="tg3" type="text" maxlength="12" placeholder="دکمه ۴" autocomplete="off">
   <input id="tg4" type="text" maxlength="12" placeholder="دکمه ۵" autocomplete="off">
+  <h2>دکمه‌های هزینه (−)</h2>
+  <input id="te0" type="text" maxlength="12" placeholder="دکمه ۱" autocomplete="off">
+  <input id="te1" type="text" maxlength="12" placeholder="دکمه ۲" autocomplete="off">
+  <input id="te2" type="text" maxlength="12" placeholder="دکمه ۳" autocomplete="off">
+  <input id="te3" type="text" maxlength="12" placeholder="دکمه ۴" autocomplete="off">
+  <input id="te4" type="text" maxlength="12" placeholder="دکمه ۵" autocomplete="off">
   <button class="sm" id="tgr">برگرداندن به پیش‌فرض</button>
   <h2>ذخیره و پشتیبان</h2>
   <div class="sub" id="sync"></div>
@@ -143,7 +151,7 @@ function fmt(n){return Math.abs(n).toLocaleString("fa-IR")}
 function sgn(n){return (n<0?"−":"")+fmt(n)}
 function toLatin(s){return s.replace(/[۰-۹]/g,function(c){return c.charCodeAt(0)-1776}).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/[^0-9]/g,"")}
 function comma(s){var v=toLatin(s);return v.replace(/\B(?=(\d{3})+(?!\d))/g,",")}
-function norm(){S.entries=S.entries||[];S.hist=S.hist||[];S.people=S.people||[];S.ptx=S.ptx||[];S.ts=S.ts||0;S.mk=S.mk||"";if(!Array.isArray(S.tags)||S.tags.length!=5)S.tags=["win","net","app","lap","etc"]}
+function norm(){S.entries=S.entries||[];S.hist=S.hist||[];S.people=S.people||[];S.ptx=S.ptx||[];S.ts=S.ts||0;S.mk=S.mk||"";if(!Array.isArray(S.tags)||S.tags.length!=5)S.tags=["win","net","app","lap","etc"];if(!Array.isArray(S.tagsE)||S.tagsE.length!=5)S.tagsE=["","","","",""]}
 function load(){try{var r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}norm()}
 function localSave(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function save(){
@@ -157,10 +165,12 @@ function rollover(){
   if(S.mk!==cur){S.hist.unshift({mk:S.mk,total:net(S.entries)});S.entries=[];S.mk=cur;save()}
 }
 function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
-function row(sign,amount,note,onTap,cls){
+function tm(id){try{return new Date(id).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit",hour12:false})}catch(e){return ""}}
+function row(sign,amount,note,onTap,cls,id){
   var d=mk("div","item");
   d.appendChild(mk("span","amt "+cls,sign+fmt(amount)));
   d.appendChild(mk("span","n",note||"—"));
+  if(id)d.appendChild(mk("span","tm",tm(id)));
   d.onclick=onTap;return d;
 }
 function render(){
@@ -179,7 +189,7 @@ function render(){
   var last="";
   S.entries.slice().reverse().forEach(function(e){
     if(e.day!==last){last=e.day;L.appendChild(mk("div","day",e.day))}
-    L.appendChild(row(e.type=="+"?"+":"−",e.amount,e.note,function(){editEntry(e)},e.type=="+"?"pos":"neg"));
+    L.appendChild(row(e.type=="+"?"+":"−",e.amount,e.note,function(){editEntry(e)},e.type=="+"?"pos":"neg",e.id));
   });
   var H=$("hist");H.innerHTML="";
   if(!S.hist.length)H.appendChild(mk("div","empty","بعد از پایان اولین ماه اینجا می‌آید"));
@@ -219,13 +229,13 @@ function renderPeople(){
   if(!xs.length)T.appendChild(mk("div","empty","هنوز تراکنشی نیست"));
   xs.forEach(function(x){
     if(x.day!==last){last=x.day;T.appendChild(mk("div","day",x.day))}
-    var r=row(x.type=="pay"?"پرداخت ":"دریافت ",x.amount,x.note,function(){editPtx(x)},x.type=="pay"?"neg":"pos");
+    var r=row(x.type=="pay"?"پرداخت ":"دریافت ",x.amount,x.note,function(){editPtx(x)},x.type=="pay"?"neg":"pos",x.id);
     T.appendChild(r);
   });
 }
 /* sheet */
 function openSheet(c){
-  cfg=c;renderTags();$("ph").textContent=c.title;$("a").value=c.amount?comma(String(c.amount)):"";$("d").value=c.note||"";
+  cfg=c;renderTags(c.tg);$("ph").textContent=c.title;$("a").value=c.amount?comma(String(c.amount)):"";$("d").value=c.note||"";
   $("ok").style.background=c.color;$("dl").style.display=c.onDelete?"":"none";$("dl").textContent="حذف";
   $("a").style.borderColor="";$("sheet").classList.add("on");setTimeout(function(){$("a").focus()},50);
 }
@@ -243,11 +253,11 @@ $("dl").onclick=function(){
   else{$("dl").dataset.s=1;$("dl").textContent="مطمئنی؟";setTimeout(function(){$("dl").dataset.s="";$("dl").textContent="حذف"},2500)}
 };
 function addEntry(k){
-  openSheet({title:k=="+"?"درآمد / سود جدید":"هزینه جدید",color:k=="+"?"var(--g)":"var(--r)",
+  openSheet({tg:k=="+"?"in":"ex",title:k=="+"?"درآمد / سود جدید":"هزینه جدید",color:k=="+"?"var(--g)":"var(--r)",
     onSave:function(v,n){rollover();S.entries.push({id:Date.now(),type:k,amount:v,note:n,day:dayLbl(new Date())})}});
 }
 function editEntry(e){
-  openSheet({title:e.type=="+"?"ویرایش درآمد":"ویرایش هزینه",color:e.type=="+"?"var(--g)":"var(--r)",amount:e.amount,note:e.note,
+  openSheet({tg:e.type=="+"?"in":"ex",title:e.type=="+"?"ویرایش درآمد":"ویرایش هزینه",color:e.type=="+"?"var(--g)":"var(--r)",amount:e.amount,note:e.note,
     onSave:function(v,n){e.amount=v;e.note=n},
     onDelete:function(){S.entries=S.entries.filter(function(z){return z.id!==e.id})}});
 }
@@ -265,18 +275,18 @@ $("bp").onclick=function(){addEntry("+")};
 $("bm").onclick=function(){addEntry("-")};
 $("pp").onclick=function(){addPtx("pay")};
 $("pr").onclick=function(){addPtx("recv")};
-function renderTags(){
+function renderTags(kind){
   var T=$("tags");T.innerHTML="";
-  S.tags.forEach(function(t){
+  (kind=="in"?S.tags:kind=="ex"?S.tagsE:[]).forEach(function(t){
     if(!t)return;
     var b=document.createElement("button");b.type="button";b.textContent=t;
     b.onclick=function(){$("d").value=t;$("d").focus()};T.appendChild(b);
   });
   T.style.display=T.children.length?"":"none";
 }
-function fillSettings(){for(var i=0;i<5;i++)$("tg"+i).value=S.tags[i]||""}
-[0,1,2,3,4].forEach(function(i){$("tg"+i).oninput=function(){S.tags[i]=this.value.trim();save()}});
-$("tgr").onclick=function(){S.tags=["win","net","app","lap","etc"];save();fillSettings()};
+function fillSettings(){for(var i=0;i<5;i++){$("tg"+i).value=S.tags[i]||"";$("te"+i).value=S.tagsE[i]||""}}
+[0,1,2,3,4].forEach(function(i){$("tg"+i).oninput=function(){S.tags[i]=this.value.trim();save()};$("te"+i).oninput=function(){S.tagsE[i]=this.value.trim();save()}});
+$("tgr").onclick=function(){S.tags=["win","net","app","lap","etc"];S.tagsE=["","","","",""];save();fillSettings()};
 function onEnter(id,btn){$(id).onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();$(btn).click()}}}
 onEnter("a","ok");onEnter("d","ok");onEnter("nm","ok2");
 /* people */
@@ -314,7 +324,7 @@ function pdfRows(){
   R.push({r:"تاریخ گزارش: "+dayLbl(new Date()),c:"#6b7280",s:24,gap:30});
   R.push({r:"ثبت‌های این ماه",b:1,s:28,c:"#2563eb",gap:6,line:1});
   if(!S.entries.length)R.push({r:"ثبتی وجود ندارد",c:"#6b7280"});
-  S.entries.forEach(function(e){R.push({r:e.day+" — "+(e.note||"—"),l:(e.type=="+"?"+":"−")+fmt(e.amount)+" تومان",c:e.type=="+"?"#16a34a":"#dc2626"})});
+  S.entries.forEach(function(e){R.push({r:e.day+" "+tm(e.id)+" — "+(e.note||"—"),l:(e.type=="+"?"+":"−")+fmt(e.amount)+" تومان",c:e.type=="+"?"#16a34a":"#dc2626"})});
   R.push({r:"جمع کل سود "+MN[parseInt(S.mk.split("-")[1],10)-1],l:sgn(t)+" تومان",b:1,s:30,c:t<0?"#dc2626":"#16a34a",line:1,gap:30});
   if(S.hist.length){R.push({r:"سود ماه‌های قبل",b:1,s:28,c:"#2563eb",line:1});
     S.hist.forEach(function(h){R.push({r:"سود ماه "+lbl(h.mk),l:sgn(h.total)+" تومان",c:h.total<0?"#dc2626":"#16a34a"})});R.push({r:"",gap:20})}
